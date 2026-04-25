@@ -1,0 +1,18 @@
+﻿{
+  "pages": [
+    {
+      "name": "Mi Sitio Principal",
+      "url": "https://example.com",
+      "timeout": 30,
+      "expected_keywords": [
+        "Welcome",
+        "Products"
+      ],
+      "check_status_codes": [200, 201]
+    }
+  ],
+  "alerts": {
+    "enabled": true,
+    "type": "email"
+  }
+}

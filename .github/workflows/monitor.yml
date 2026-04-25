@@ -1,0 +1,42 @@
+﻿name: 'Web Monitor - Ejecución cada 4 horas'
+
+on:
+  schedule:
+    - cron: '0 0,4,8,12,16,20 * * *'
+  workflow_dispatch:
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    
+    steps:
+      - name: 'Clonar repositorio'
+        uses: actions/checkout@v4
+      
+      - name: 'Configurar Python 3.11'
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - name: 'Instalar dependencias'
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests anthropic
+      
+      - name: 'Ejecutar Web Monitor'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          TO_EMAILS: ${{ secrets.TO_EMAILS }}
+          CONFIG_FILE: 'monitor_config.json'
+        run: python github_actions_monitor.py
+      
+      - name: 'Registrar resultado'
+        if: always()
+        run: echo "✓ Monitoreo completado"
